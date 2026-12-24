@@ -1,0 +1,69 @@
+import { openAsBlob } from 'node:fs'
+import { setTimeout as wait } from 'node:timers/promises'
+
+const POLL_SECONDS = 50
+
+async function call(method, body) {
+  const isForm = body instanceof FormData
+  const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${method}`, {
+    method: 'POST',
+    signal: AbortSignal.timeout(180_000),
+    headers: isForm ? {} : { 'content-type': 'application/json' },
+    body: isForm ? body : JSON.stringify(body),
+  })
+  const { ok, result, description } = await response.json()
+  if (!ok) throw new Error(`Telegram: ${description}`)
+  return result
+}
+
+export const sendMessage = (text) => call('sendMessage', { chat_id: process.env.TELEGRAM_CHAT_ID, text })
+
+export async function askForApproval({ id, file, caption }) {
+  const form = new FormData()
+  form.set('chat_id', process.env.TELEGRAM_CHAT_ID)
+  form.set('caption', caption.slice(0, 1024))
+  form.set('video', await openAsBlob(file, { type: 'video/mp4' }), 'reel.mp4')
+  form.set('reply_markup', JSON.stringify({
+    inline_keyboard: [[
+      { text: 'Approve', callback_data: `approve:${id}` },
+      { text: 'Reject', callback_data: `reject:${id}` },
+    ]],
+  }))
+  await call('sendVideo', form)
+}
+
+// Waits for button presses. After Reject, the next message is taken as the comment.
+export async function listen({ onApprove, onReject }) {
+  let offset = 0
+  let rejecting = null
+
+  async function handle({ callback_query: press, message }) {
+    const chat = press ? press.message.chat : message?.chat
+    if (String(chat?.id) !== process.env.TELEGRAM_CHAT_ID) return
+    if (press) {
+      await call('answerCallbackQuery', { callback_query_id: press.id })
+      const [action, id] = press.data.split(':')
+      if (action === 'approve') return sendMessage(await onApprove(id))
+      rejecting = id
+      return sendMessage('What should change? For example: "point 2 is too long" or "the clip in the hook looks odd".')
+    }
+    if (rejecting && message.text) {
+      const id = rejecting
+      rejecting = null
+      return sendMessage(await onReject(id, message.text))
+    }
+  }
+
+  while (true) {
+    try {
+      const updates = await call('getUpdates', { offset, timeout: POLL_SECONDS, allowed_updates: ['message', 'callback_query'] })
+      for (const update of updates) {
+        offset = update.update_id + 1
+        await handle(update)
+      }
+    } catch (error) {
+      console.error('Telegram listener:', error.message)
+      await wait(5000)
+    }
+  }
+}

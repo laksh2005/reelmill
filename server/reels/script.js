@@ -44,7 +44,7 @@ const RULES = `Structure: one hook, then three to five points, then one cta.
 - point: 25 to 40 words and three or four shots, because the picture must change every 3 seconds.
 - cta: at most 15 words, asks viewers to follow for daily AI news. One text shot.
 Total narration: ${MIN_WORDS + 10} to ${MAX_WORDS - 10} words.
-Shots: "clip" is an AI video, use 2 or 3 in the whole reel, each showing an ordinary person, place or object that matches the words, such as a shopkeeper in Mumbai typing on a phone. Never abstract graphics. "source" shows the article with the fact highlighted. "number" is a big figure. "text" is animated words. Use at least three types.
+Shots: "clip" is an AI video, use 2 or 3 in the whole reel, each showing an ordinary person, place or object that matches the words, such as a shopkeeper in Mumbai typing on a phone. Never abstract graphics, and never a visible screen, sign or paper, because AI video cannot write. Show phones from behind. "source" shows the article with the fact highlighted. "number" is a big figure. "text" is animated words. Use at least three types.
 Voice: a friend explaining news to a friend in India. Short spoken sentences, simple English, no hype, no emojis. Write numbers and years as digits.
 Truth: use only the facts listed. Do not add motives, effects or opinions. Write large numbers the way the facts do, such as 500 million. List every fact you use. Never add a number, name or claim that is not there.`
 
