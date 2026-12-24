@@ -1,14 +1,31 @@
 import path from 'node:path'
 import { handle_file } from '@gradio/client'
 import { chromium } from 'playwright'
-import { cached } from '../lib/cache.js'
+import { copyFile } from 'node:fs/promises'
+import { cacheName, cached, isCached } from '../lib/cache.js'
 import { runSpace } from '../lib/gpu.js'
+import { runKaggle } from '../lib/kaggle.js'
 import { narrate } from '../lib/voice.js'
 
 const PORTRAIT = 'video/presenter.webp'
 
+const presenterName = (audio, take) => ['presenter-*.mp4', [audio, take]]
+
+// When the free Hugging Face GPU is used up, every missing presenter clip is made in one run on a free Kaggle GPU.
+async function makePresentersOnKaggle(dir, takes) {
+  const missing = []
+  for (const take of takes) if (!(await isCached(dir, ...presenterName(take.audio, take.take)))) missing.push(take)
+  if (!missing.length) return
+  const jobs = missing.map(({ audio, take }, index) => ({ portrait: path.basename(PORTRAIT), audio: `${index}.mp3`, seconds: 20, seed: take, output: `${index}.mp4` }))
+  const files = missing.map(({ audio }, index) => ({ from: path.join(dir, audio), as: `${index}.mp3` }))
+  const output = await runKaggle({ name: 'presenter', script: 'server/gpu/presenter.py', files: [PORTRAIT, ...files], jobs })
+  for (const [index, { audio, take }] of missing.entries()) {
+    await copyFile(path.join(output, `${index}.mp4`), path.join(dir, cacheName(...presenterName(audio, take))))
+  }
+}
+
 function makePresenter(dir, audio, take = 1) {
-  return cached(dir, 'presenter-*.mp4', [audio, take], async (file) => {
+  return cached(dir, ...presenterName(audio, take), async (file) => {
     const portrait = handle_file(PORTRAIT)
     const speech = handle_file(path.join(dir, audio))
     try {
@@ -95,10 +112,16 @@ async function makeShot(dir, shot, facts) {
 
 // One at a time: free GPU spaces queue parallel jobs, and local memory is limited.
 export async function makeScenes({ dir, script, facts }) {
+  const voices = []
+  for (const { narration, take = 1 } of script.scenes) voices.push({ ...(await narrate(dir, narration)), take })
   const scenes = []
-  for (const { role, narration, take, shots } of script.scenes) {
-    const { audio, words } = await narrate(dir, narration)
-    const presenter = await makePresenter(dir, audio, take)
+  for (const [index, { role, shots }] of script.scenes.entries()) {
+    const { audio, words, take } = voices[index]
+    const presenter = await makePresenter(dir, audio, take).catch(async (error) => {
+      console.error('Making the presenter on Kaggle instead:', error.message)
+      await makePresentersOnKaggle(dir, voices)
+      return makePresenter(dir, audio, take)
+    })
     const finished = []
     for (const shot of shots) finished.push(await makeShot(dir, shot, facts))
     scenes.push({ role, audio, words, presenter, seconds: words.at(-1).end + 0.35, shots: finished })
