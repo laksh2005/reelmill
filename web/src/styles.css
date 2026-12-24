@@ -116,6 +116,7 @@ button {
   color: var(--ink);
   font: inherit;
   font-size: 13.5px;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.2s;
 }
@@ -159,6 +160,11 @@ button:disabled {
   background: var(--soft);
 }
 
+.rows strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
 .rows a {
   color: var(--ink);
   font-weight: 500;
@@ -174,10 +180,6 @@ button:disabled {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.rows button {
-  white-space: nowrap;
 }
 
 form {
@@ -216,6 +218,14 @@ dd {
 
 section {
   margin-bottom: 32px;
+}
+
+[role='status'] {
+  margin-top: 8px;
+}
+
+.decision {
+  width: 56px;
 }
 
 dl {

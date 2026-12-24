@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 
 const REFRESH_MS = 5000
+const SHOWN_IDEAS = 3 // older ones stay in the sheet
 
 const formatDate = (date) => new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 
@@ -59,7 +60,7 @@ export default function Reels() {
   useEffect(() => {
     attempt(async () => setTopics(await api('topics')))
     attempt(refresh)
-    const timer = setInterval(() => attempt(refresh), REFRESH_MS)
+    const timer = setInterval(() => refresh().catch(console.error), REFRESH_MS)
     return () => clearInterval(timer)
   }, [])
 
@@ -87,7 +88,7 @@ export default function Reels() {
       {topics?.ideas.length === 0 && <p className="dim">No ideas yet. Find some to get started.</p>}
 
       <ol className="rows">
-        {topics?.ideas.map((idea, index) => (
+        {topics?.ideas.slice(0, SHOWN_IDEAS).map((idea, index) => (
           <li key={idea.link}>
             <span className="number">{index + 1}</span>
             <div>
