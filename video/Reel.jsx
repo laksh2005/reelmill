@@ -1,15 +1,12 @@
 import React from 'react'
 import { AbsoluteFill, Series, staticFile, useCurrentFrame, interpolate } from 'remotion'
 import { Audio, Video } from '@remotion/media'
-import { loadFont } from '@remotion/google-fonts/Inter'
 import { Captions } from './Captions.jsx'
 import { Shot } from './Shot.jsx'
+import { fontFamily, framesOf } from './shared.js'
 
-export const FPS = 30
 export const END_CARD_SECONDS = 2.5
-export const framesOf = (seconds) => Math.ceil(seconds * FPS)
 
-const { fontFamily } = loadFont('normal', { weights: ['500', '800'], subsets: ['latin'] })
 const HALF = 960
 
 const Headline = ({ text }) => {
@@ -52,7 +49,7 @@ const Scene = ({ scene, headline, number }) => {
       </Series>
       {scene.role === 'hook' && <Headline text={headline} />}
       {scene.role === 'point' && <PointNumber number={number} />}
-      <Captions words={scene.words} />
+      <Captions words={scene.words} top={915} size={78} />
     </AbsoluteFill>
   )
 }
