@@ -1,11 +1,14 @@
 import { randomUUID } from 'node:crypto'
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import { uploadVideo, writeTab } from '../lib/google.js'
+import { enqueue } from '../lib/queue.js'
 import { render } from '../lib/render.js'
 import { askForApproval, sendMessage } from '../lib/telegram.js'
 import { makeScenes } from './assets.js'
 import { collectFacts } from './facts.js'
 import { reviseScript, writeScript } from './script.js'
+import { readTopics } from './topics.js'
 
 const ROOT = 'runs/reels'
 const folder = (id) => path.join(ROOT, id)
@@ -22,12 +25,6 @@ export async function listReels() {
   await mkdir(ROOT, { recursive: true })
   const reels = await Promise.all((await readdir(ROOT)).map(read))
   return reels.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-}
-
-// Reels are made one at a time to stay within memory and free GPU limits.
-let queue = Promise.resolve()
-function enqueue(reel, prepare) {
-  queue = queue.then(() => run(reel, prepare))
 }
 
 async function run(reel, prepare) {
@@ -66,7 +63,7 @@ async function run(reel, prepare) {
 async function start(reel, prepare) {
   Object.assign(reel, { status: 'making', step: 'Queued', error: null })
   await save(reel)
-  enqueue(reel, prepare)
+  enqueue(() => run(reel, prepare))
   return reel
 }
 
@@ -85,8 +82,10 @@ export async function retryReel(id) {
 export async function approveReel(id) {
   const reel = await read(id)
   if (reel.status !== 'review') return `This reel is ${reel.status}, so it was not changed.`
-  await save({ ...reel, status: 'approved', step: 'Approved' })
-  return 'Approved.'
+  const video = await uploadVideo(videoFile(id), `${reel.script.headline}.mp4`)
+  await save({ ...reel, status: 'approved', step: 'Saved to Drive', video })
+  await syncReelQueue()
+  return `Approved and saved to Drive: ${video}`
 }
 
 export async function rejectReel(id, comment) {
@@ -105,4 +104,17 @@ export async function recoverReels() {
   for (const reel of await listReels()) {
     if (reel.status === 'making') await save({ ...reel, status: 'failed', error: 'The app was closed before this finished.' })
   }
+}
+
+// The Reel Queue tab lists every idea, plus any reel made from a pasted link.
+export async function syncReelQueue() {
+  const reels = await listReels()
+  const { ideas } = await readTopics()
+  const links = new Set(ideas.map((idea) => idea.link))
+  const extra = reels.filter((reel) => !links.has(reel.link)).map((reel) => ({ link: reel.link, source: 'Pasted link' }))
+  await writeTab('Reel Queue', [...ideas, ...extra].map((idea) => {
+    const reel = reels.find((item) => item.link === idea.link)
+    const caption = reel?.script && `${reel.script.caption} ${reel.script.hashtags.map((tag) => `#${tag.replace('#', '')}`).join(' ')}`
+    return { ...idea, title: idea.title ?? reel.article?.title, status: reel?.status ?? 'idea', video: reel?.video, caption }
+  }))
 }

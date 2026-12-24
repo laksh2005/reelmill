@@ -2,16 +2,7 @@
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
-import { REDIRECT_URI, auth, drive, sheets } from './lib/google.js'
-
-const TABS = {
-  'Reel Queue': ['id', 'title', 'link', 'source', 'reason', 'status', 'video', 'caption'],
-  Products: ['name', 'photo', 'price', 'product_cost', 'delivery_cost', 'return_cost', 'refused_rate', 'facts'],
-  Ads: ['name', 'video', 'primary_text', 'headline', 'link', 'status'],
-  'Quality Checks': ['ad', 'check', 'passed', 'reason', 'checked_at'],
-  Results: ['ad', 'spend', 'impressions', 'plays_3s', 'clicks', 'purchases', 'decision', 'reason'],
-  'Hook Queue': ['product', 'angle', 'hook', 'based_on', 'status'],
-}
+import { REDIRECT_URI, TABS, auth, drive, sheets } from './lib/google.js'
 
 function waitForCode(state) {
   return new Promise((resolve, reject) => {

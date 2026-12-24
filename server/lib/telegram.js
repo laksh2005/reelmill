@@ -59,7 +59,7 @@ export async function listen({ onApprove, onReject }) {
       const updates = await call('getUpdates', { offset, timeout: POLL_SECONDS, allowed_updates: ['message', 'callback_query'] })
       for (const update of updates) {
         offset = update.update_id + 1
-        await handle(update)
+        await handle(update).catch((error) => sendMessage(`That did not work: ${error.message}`))
       }
     } catch (error) {
       console.error('Telegram listener:', error.message)
