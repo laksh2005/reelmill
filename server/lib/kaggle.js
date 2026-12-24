@@ -38,8 +38,11 @@ export async function runKaggle({ name, script, jobs, files }) {
     id: kernel, title: `reelmill ${name}`, code_file: 'job.py', language: 'python', kernel_type: 'script',
     is_private: true, enable_gpu: true, enable_internet: true, dataset_sources: [dataset], machine_shape: 'NvidiaTeslaT4',
   }))
-  await kaggle('kernels', 'push', '-p', code)
-  await wait(POLL_MS)
+  // Kaggle runs at most two GPU jobs at once, so wait for a free one.
+  const pushed = await waitFor(() => kaggle('kernels', 'push', '-p', code).then(() => 'pushed'), (text) => !/session count/i.test(text), 'a free Kaggle GPU')
+  if (pushed !== 'pushed') throw new Error(pushed)
+  // Right after a push, Kaggle still reports the previous run, so wait for this one to start.
+  await waitFor(() => kaggle('kernels', 'status', kernel), (text) => /queued|running/i.test(text), 'the GPU job to start')
   const status = await waitFor(() => kaggle('kernels', 'status', kernel), (text) => /complete|error|cancel/i.test(text), 'the GPU job')
 
   const output = await folder('output')
