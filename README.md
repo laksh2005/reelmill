@@ -20,10 +20,12 @@ Early development. The workflows are not runnable yet.
 
 ## Setup
 
-Requires Node 22 or later.
+Requires Node 22, Python 3.10 and ffmpeg.
 
-1. Run `npm install`.
-2. Copy `.env.example` to `.env` and fill in the keys. Git ignores `.env`.
-3. Run `npm run login` to connect Google. It creates the sheet and Drive folder, and only has access to files it creates.
+1. Run `npm install`, then `npx playwright install --only-shell chromium`.
+2. Create the voice environment: `python -m venv .venv`, then `.venv/Scripts/pip install -r requirements.txt` (`.venv/bin/pip` on macOS and Linux).
+3. Copy `.env.example` to `.env` and fill in the keys. Git ignores `.env`.
+4. Run `npm run login` to connect Google. It creates the sheet and Drive folder, and only has access to files it creates.
+5. Run `npm run build`, then `npm start`, and open http://localhost:4000.
 
 Run the tests with `npm test`.
