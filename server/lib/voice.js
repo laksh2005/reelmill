@@ -1,27 +1,14 @@
-import { readFile, mkdir } from 'node:fs/promises'
-import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts'
+import { spawn } from 'node:child_process'
+import { text as readAll } from 'node:stream/consumers'
 
-const VOICE = 'en-IN-PrabhatNeural'
-const TICKS_PER_SECOND = 10_000_000
+const PYTHON = process.platform === 'win32' ? '.venv/Scripts/python' : '.venv/bin/python'
 
-// Writes audio.mp3 into dir and returns its path with the timing of every word.
-export async function speak(text, dir) {
-  await mkdir(dir, { recursive: true })
-  const tts = new MsEdgeTTS()
-  // The service drops the connection at 96 kbps, so this stays at 48.
-  await tts.setMetadata(VOICE, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, { wordBoundaryEnabled: true })
-  const { audioFilePath, metadataFilePath } = await tts.toFile(dir, text)
-  tts.close()
-  const { Metadata } = JSON.parse(await readFile(metadataFilePath, 'utf8'))
-  return { audio: audioFilePath, words: toWords(Metadata) }
-}
-
-export function toWords(metadata) {
-  return metadata
-    .filter((item) => item.Type === 'WordBoundary')
-    .map(({ Data }) => ({
-      text: Data.text.Text,
-      start: Data.Offset / TICKS_PER_SECOND,
-      end: (Data.Offset + Data.Duration) / TICKS_PER_SECOND,
-    }))
+// Writes the narration to an mp3 and returns the start and end of every word, in seconds.
+export async function speak(narration, file) {
+  const child = spawn(PYTHON, ['server/lib/voice.py', file], { timeout: 90_000 })
+  const exited = new Promise((resolve, reject) => child.on('close', resolve).on('error', reject))
+  child.stdin.end(narration)
+  const [output, errors, code] = await Promise.all([readAll(child.stdout), readAll(child.stderr), exited])
+  if (code !== 0) throw new Error(`The voice could not be made: ${errors.trim().split('\n').at(-1)}`)
+  return JSON.parse(output)
 }

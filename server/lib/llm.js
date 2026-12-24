@@ -1,5 +1,8 @@
+import { setTimeout as wait } from 'node:timers/promises'
+
 // Tried in order, because free models are often overloaded.
-const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
+const MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash']
+const PAUSE_MS = 4000
 
 async function generate(model, prompt, schema) {
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -17,15 +20,24 @@ async function generate(model, prompt, schema) {
 }
 
 // Returns JSON that matches the schema. `check` throws when an answer breaks a rule the schema cannot express.
+// A rejected answer is retried with the reason, so the model can correct itself.
 export async function askJson({ prompt, schema, check }) {
   const errors = []
-  for (const model of MODELS) {
+  let correction = ''
+  for (const model of [...MODELS, ...MODELS, ...MODELS]) {
     try {
-      const answer = await generate(model, prompt, schema)
-      check(answer)
-      return answer
+      const answer = await generate(model, prompt + correction, schema)
+      try {
+        await check(answer)
+        return answer
+      } catch (error) {
+        correction = `\n\nYour last answer was rejected: ${error.message}\nLast answer: ${JSON.stringify(answer)}`
+        throw error
+      }
     } catch (error) {
+      console.error(`${model}: ${error.message}`)
       errors.push(`${model}: ${error.message}`)
+      await wait(PAUSE_MS)
     }
   }
   throw new Error(`No model gave a usable answer. ${errors.join(' | ')}`)
