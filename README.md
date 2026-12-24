@@ -20,4 +20,10 @@ Early development. The workflows are not runnable yet.
 
 ## Setup
 
-Copy `.env.example` to `.env` and fill in the keys. `.env` is ignored by git.
+Requires Node 22 or later.
+
+1. Run `npm install`.
+2. Copy `.env.example` to `.env` and fill in the keys. Git ignores `.env`.
+3. Run `npm run login` to connect Google. It creates the sheet and Drive folder, and only has access to files it creates.
+
+Run the tests with `npm test`.
