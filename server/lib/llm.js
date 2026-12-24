@@ -4,13 +4,14 @@ import { setTimeout as wait } from 'node:timers/promises'
 const MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash']
 const PAUSE_MS = 4000
 
-async function generate(model, prompt, schema) {
+async function generate(model, prompt, schema, images) {
+  const pictures = images.map((data) => ({ inlineData: { mimeType: 'image/jpeg', data: data.toString('base64') } }))
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     signal: AbortSignal.timeout(30_000),
     headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY, 'content-type': 'application/json' },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
+      contents: [{ parts: [...pictures, { text: prompt }] }],
       generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema },
     }),
   })
@@ -20,13 +21,13 @@ async function generate(model, prompt, schema) {
 }
 
 // Returns JSON that matches the schema. `check` throws when an answer breaks a rule the schema cannot express.
-// A rejected answer is retried with the reason, so the model can correct itself.
-export async function askJson({ prompt, schema, check }) {
+// `images` are JPEG buffers. A rejected answer is retried with the reason, so the model can correct itself.
+export async function askJson({ prompt, schema, check, images = [] }) {
   const errors = []
   let correction = ''
   for (const model of [...MODELS, ...MODELS, ...MODELS]) {
     try {
-      const answer = await generate(model, prompt + correction, schema)
+      const answer = await generate(model, prompt + correction, schema, images)
       try {
         await check(answer)
         return answer

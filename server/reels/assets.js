@@ -1,35 +1,11 @@
-import { createHash } from 'node:crypto'
-import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { handle_file } from '@gradio/client'
 import { chromium } from 'playwright'
+import { cached } from '../lib/cache.js'
 import { runSpace } from '../lib/gpu.js'
-import { speak } from '../lib/voice.js'
+import { narrate } from '../lib/voice.js'
 
 const PORTRAIT = 'video/presenter.webp'
-
-const exists = (file) => access(file).then(() => true, () => false)
-
-// Files are named after what went into them, so unchanged parts are never generated twice.
-async function cached(dir, name, inputs, make) {
-  const hash = createHash('sha256').update(JSON.stringify(inputs)).digest('hex').slice(0, 12)
-  const file = name.replace('*', hash)
-  if (!(await exists(path.join(dir, file)))) {
-    const unfinished = path.join(dir, `unfinished-${file}`)
-    await make(unfinished)
-    await rename(unfinished, path.join(dir, file))
-  }
-  return file
-}
-
-async function makeVoice(dir, narration) {
-  const folder = await cached(dir, 'voice-*', [narration], async (unfinished) => {
-    await mkdir(unfinished, { recursive: true })
-    const words = await speak(narration, path.join(unfinished, 'audio.mp3'))
-    await writeFile(path.join(unfinished, 'words.json'), JSON.stringify(words))
-  })
-  return { audio: `${folder}/audio.mp3`, words: JSON.parse(await readFile(path.join(dir, folder, 'words.json'), 'utf8')) }
-}
 
 function makePresenter(dir, audio, take = 1) {
   return cached(dir, 'presenter-*.mp4', [audio, take], async (file) => {
@@ -119,10 +95,9 @@ async function makeShot(dir, shot, facts) {
 
 // One at a time: free GPU spaces queue parallel jobs, and local memory is limited.
 export async function makeScenes({ dir, script, facts }) {
-  await mkdir(dir, { recursive: true })
   const scenes = []
   for (const { role, narration, take, shots } of script.scenes) {
-    const { audio, words } = await makeVoice(dir, narration)
+    const { audio, words } = await narrate(dir, narration)
     const presenter = await makePresenter(dir, audio, take)
     const finished = []
     for (const shot of shots) finished.push(await makeShot(dir, shot, facts))

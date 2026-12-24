@@ -1,4 +1,7 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
+import { cached } from './cache.js'
 import { run } from './run.js'
 
 // One model and voice only: a fallback would change how the presenter sounds.
@@ -41,8 +44,18 @@ async function synthesiseWithRetry(narration) {
 }
 
 // Writes the narration to an mp3 and returns the start and end of every word, in seconds.
-export async function speak(narration, file) {
+async function speak(narration, file) {
   const pcm = await synthesiseWithRetry(narration)
   await run('ffmpeg', ['-v', 'error', '-y', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', '-', '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', file], pcm)
   return JSON.parse(await run(PYTHON, ['server/lib/word_times.py', file], narration))
+}
+
+// Makes the narration once and returns its file name inside dir with the word timings.
+export async function narrate(dir, narration) {
+  const folder = await cached(dir, 'voice-*', [narration], async (unfinished) => {
+    await mkdir(unfinished, { recursive: true })
+    const words = await speak(narration, path.join(unfinished, 'audio.mp3'))
+    await writeFile(path.join(unfinished, 'words.json'), JSON.stringify(words))
+  })
+  return { audio: `${folder}/audio.mp3`, words: JSON.parse(await readFile(path.join(dir, folder, 'words.json'), 'utf8')) }
 }
