@@ -36,6 +36,10 @@ Everything runs on free tiers. Total spent so far: ₹0.
 
 The presenter is a fictional, AI-generated person. The product photo is AI-generated too.
 
+## Your own photos
+
+Put photos in `data/my-photos/<product id>/`, named `product`, `problem`, `in_use` and `result` (`.jpg` or `.png`). Ads use them as they are, so no GPU is needed for those shots. Git ignores this folder.
+
 ## Not finished
 
 - The free Hugging Face GPU allowance is small and can run out in the middle of a video. Finished parts are kept, so Retry continues from there.

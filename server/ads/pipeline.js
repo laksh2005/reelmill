@@ -47,7 +47,7 @@ async function make(set) {
 
     set.angles ??= await step('Finding buyer problems', () => findAngles(product, research))
     set.script ??= await step('Writing scripts', () => writeAds(product, set.angles))
-    const shots = await step('Making shots', () => makeShots({ dir, photo: product.photo, scenes: set.script.scenes }))
+    const shots = await step('Making shots', () => makeShots({ dir, photo: product.photo, own: `data/my-photos/${set.id}`, scenes: set.script.scenes }))
 
     set.ads = []
     for (const [index, { angle, hooks, body, primary_text, headline }] of set.script.ads.entries()) {
@@ -62,7 +62,7 @@ async function make(set) {
             const adName = format === FEED ? `${name}_4x5` : name
             const output = path.join(folder(set.id), `${adName}.mp4`)
             await join({ partsDir, hook: await renderParts(dir, hookParts, format), body: await renderParts(dir, bodyParts, format), output })
-            const checks = await checkAd({ file: output, photo: product.photo, parts, price: product.price, format })
+            const checks = await checkAd({ file: output, photo: path.join(dir, shots.product), parts, price: product.price, format })
             const passed = checks.every((check) => check.passed)
             const video = passed ? await uploadVideo(output, `${adName}.mp4`).catch(console.error) : null
             set.ads.push({

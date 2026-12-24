@@ -1,8 +1,9 @@
 import path from 'node:path'
-import { copyFile } from 'node:fs/promises'
+import { copyFile, readdir, stat } from 'node:fs/promises'
 import { handle_file } from '@gradio/client'
 import { cached } from '../lib/cache.js'
 import { runSpace } from '../lib/gpu.js'
+import { SHOTS } from './scripts.js'
 
 const KEEP_PRODUCT = 'Keep the product exactly the same: same shape, colour, size and details.'
 const LOOK = 'Casual vertical phone photo in an ordinary Indian home, natural light. No text, no logos.'
@@ -41,13 +42,27 @@ function animate(dir, still, scene) {
   )
 }
 
+// Copies your own photos (product, problem, in_use, result) into dir. They are used as they are, with no GPU.
+async function copyOwnPhotos(dir, own) {
+  const shots = {}
+  for (const file of await readdir(own).catch(() => [])) {
+    const { name, ext } = path.parse(file)
+    if (!SHOTS.includes(name) || !/^\.(jpe?g|png|webp)$/i.test(ext)) continue
+    const source = path.join(own, file)
+    const { size, mtimeMs } = await stat(source)
+    shots[name] = await cached(dir, `${name}-*${ext}`, [source, size, mtimeMs], (copy) => copyFile(source, copy))
+  }
+  return shots
+}
+
 // Returns { problem, in_use, result, product }, each a file name in dir.
 // A shot that cannot be animated stays a photo, which the template moves slowly.
-export async function makeShots({ dir, photo, scenes }) {
-  const product = await cached(dir, `product-*${path.extname(photo)}`, [photo], (file) => copyFile(photo, file))
-  const shots = { product }
+export async function makeShots({ dir, photo, own, scenes }) {
+  const shots = await copyOwnPhotos(dir, own)
+  shots.product ??= await cached(dir, `product-*${path.extname(photo)}`, [photo], (file) => copyFile(photo, file))
   for (const [name, scene] of Object.entries(scenes)) {
-    const still = await makeStill(dir, photo, name, scene)
+    if (shots[name]) continue
+    const still = await makeStill(dir, path.join(dir, shots.product), name, scene)
     shots[name] = await animate(dir, still, scene).catch((error) => {
       console.error(`Using a photo for ${name}:`, error.message)
       return still
