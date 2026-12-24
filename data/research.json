@@ -1,1 +1,298 @@
-[]
+[
+ {
+  "id": 1,
+  "product": "hair-roller",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=1130146436642348",
+  "text": "Purrease, pet hair glove: Pet parents, is your sofa wearing more fur than your pet? You vacuum. You use the sticky roller. Two hours later, the fur is back. Swipe across your sofa, bed or blanket. Use it again and again. 50% off today, cash on delivery."
+ },
+ {
+  "id": 2,
+  "product": "hair-roller",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=1698146431941891",
+  "text": "Store For All, pet hair removal glove at ₹575: Lift fur off couches, carpets and clothes in one swipe, then reuse it again and again instead of buying lint rollers."
+ },
+ {
+  "id": 3,
+  "product": "hair-roller",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=978056895022635",
+  "text": "Beauty & Wellness, pet hair remover glove: Limited time offer, say goodbye to pesky pet hair, only Rs. 299. Tired of finding pet hair everywhere? Wet or dry use, easy to clean."
+ },
+ {
+  "id": 4,
+  "product": "hair-roller",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=1122167157547125",
+  "text": "ZenMart, self-cleaning pet brush: Tired of pet hair everywhere? Keep your home clean and fur-free. Easily removes loose hair and tangles."
+ },
+ {
+  "id": 5,
+  "product": "hair-roller",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=1020845983914676",
+  "text": "Uproot Clean, washing machine tablet: If you've ever rewashed the same load twice because it still smelled like your pet. Pet hair and dander leave oils in the washer. No rewashing."
+ },
+ {
+  "id": 6,
+  "product": "cupboard-light",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=920080920941105",
+  "text": "The Bestic Shop, motion light: Light up your world, one motion at a time. Security, convenience, rechargeable. No more fumbling in the dark."
+ },
+ {
+  "id": 7,
+  "product": "cupboard-light",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=1734419041645544",
+  "text": "Trrendo, motion sensor light: Still using your phone torch to find clothes in a dark wardrobe? It switches on by itself when you come near. No switch to press, USB rechargeable, no wiring or drilling, magnetic. For wardrobes, kitchen cabinets and dark corners."
+ },
+ {
+  "id": 8,
+  "product": "cupboard-light",
+  "type": "ad",
+  "link": "https://www.facebook.com/ads/library/?id=1086915597642126",
+  "text": "The Bestic Shop, second run of the same motion light ad: Stay safe and hassle-free. No more fumbling in the dark."
+ },
+ {
+  "id": 9,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Easily remove dogs hair. Best product"
+ },
+ {
+  "id": 10,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 4,
+  "text": "Most handy product to clean pet hairs from my dark trousers. Flat shape makes it portable. Also cleans fine dust on dark fabrics. Too abrasive to use directly on a pet's skin."
+ },
+ {
+  "id": 11,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 3,
+  "text": "Not as effective as shown in the demonstration. Works only if you brush in one direction. The gloves slip off easily."
+ },
+ {
+  "id": 12,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "I have two persian cats and always find their hair on my clothes, sofa, bed everywhere. Now no more hair on my sofa, clothes and bed."
+ },
+ {
+  "id": 13,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 1,
+  "text": "Really disappointing, it just doesn't do what it's supposed to do."
+ },
+ {
+  "id": 14,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 4,
+  "text": "Works well for removing pet hair from clothes, sofas and other fabric surfaces. Easy to use for everyday cleaning."
+ },
+ {
+  "id": 15,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 3,
+  "text": "For cat hair. Works reasonably well. Price is ok."
+ },
+ {
+  "id": 16,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Must have for indoor-pet owners. We've moved away from lint rollers after purchasing this."
+ },
+ {
+  "id": 17,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Very handy for pet parents."
+ },
+ {
+  "id": 18,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 3,
+  "text": "Need to use with high energy to remove pet hair. Removes hair."
+ },
+ {
+  "id": 19,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 4,
+  "text": "Works great on couch and other fabric. You can't directly brush your pet with it."
+ },
+ {
+  "id": 20,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Using a broom or cloth does not clean everything, and when brooming the pet hair goes in every direction."
+ },
+ {
+  "id": 21,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 2,
+  "text": "Better to buy a lint roll. This won't clean fully."
+ },
+ {
+  "id": 22,
+  "product": "hair-roller",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Very handy in size. Easy to clean. Worth it."
+ },
+ {
+  "id": 23,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Motion sensor response is good and the light turns on automatically when needed. Installation was easy, brightness is enough for daily use."
+ },
+ {
+  "id": 24,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 1,
+  "text": "The inbuilt battery did not last a single day when fully charged. Motion sensor works."
+ },
+ {
+  "id": 25,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 4,
+  "text": "Perfect light and battery backup, senses every movement."
+ },
+ {
+  "id": 26,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Motion sensor works perfectly. Easy to install and gives a nice bright light inside my cabinet."
+ },
+ {
+  "id": 27,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 3,
+  "text": "The battery runs out pretty fast, in just a week."
+ },
+ {
+  "id": 28,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Beautiful colour changing light. Good battery life and the motion sensor works very well."
+ },
+ {
+  "id": 29,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 1,
+  "text": "No manual inside the pack, so it is difficult to understand how to assemble it."
+ },
+ {
+  "id": 30,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "The motion sensor is perfect. The best part is it is rechargeable."
+ },
+ {
+  "id": 31,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 1,
+  "text": "Poor."
+ },
+ {
+  "id": 32,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 2,
+  "text": "The adhesive on the sticker came off."
+ },
+ {
+  "id": 33,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 1,
+  "text": "Received only the LED light, no magnet tape or double tape. Poor packing."
+ },
+ {
+  "id": 34,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 3,
+  "text": "Light is good but a single charge lasts at most 1.5 days."
+ },
+ {
+  "id": 35,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 3,
+  "text": "The adhesive could be stronger. Had to glue it or the light keeps falling down."
+ },
+ {
+  "id": 36,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 3,
+  "text": "Battery drains faster than expected. The manual was missing."
+ },
+ {
+  "id": 37,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 2,
+  "text": "Motion sensor works fine but brightness is very poor. Battery drains even when the light is off."
+ },
+ {
+  "id": 38,
+  "product": "cupboard-light",
+  "type": "review",
+  "link": "Amazon.in product page (link not copied)",
+  "rating": 5,
+  "text": "Super easy to stick under my wardrobe shelves. Turns on as soon as I open the door and shuts off after about 20 seconds. Rechargeable, so I don't have to keep buying batteries."
+ }
+]
