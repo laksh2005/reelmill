@@ -5,7 +5,7 @@ import glob, json, math, os, subprocess, sys
 PHASE = os.environ.get('PHASE')
 SELF = '/kaggle/src/script.py'
 if PHASE is None:
-        subprocess.run('pip install -q -U diffusers bitsandbytes', shell=True, check=True)
+    subprocess.run('pip install -q -U diffusers bitsandbytes', shell=True, check=True)
     # The 16 GB T4 cannot hold both halves of the 20B model, even in 4 bits. Each half runs in its own process,
     # so all of its memory is freed before the next one starts.
     for phase in ['read', 'draw']:

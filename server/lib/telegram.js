@@ -1,7 +1,10 @@
 import { openAsBlob } from 'node:fs'
+import { stat } from 'node:fs/promises'
+import { run } from './run.js'
 import { setTimeout as wait } from 'node:timers/promises'
 
 const POLL_SECONDS = 50
+const MAX_VIDEO_BYTES = 48_000_000 // bots may send at most 50 MB
 
 async function call(method, body) {
   const isForm = body instanceof FormData
@@ -18,11 +21,19 @@ async function call(method, body) {
 
 export const sendMessage = (text) => call('sendMessage', { chat_id: process.env.TELEGRAM_CHAT_ID, text })
 
+// Telegram gets a smaller copy of a large video. The full one is what goes to Drive.
+async function smallEnough(file) {
+  if ((await stat(file)).size <= MAX_VIDEO_BYTES) return file
+  const preview = file.replace(/\.mp4$/, '-preview.mp4')
+  await run('ffmpeg', ['-v', 'error', '-y', '-i', file, '-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast', '-c:a', 'copy', '-movflags', '+faststart', preview])
+  return preview
+}
+
 export async function askForApproval({ id, file, caption }) {
   const form = new FormData()
   form.set('chat_id', process.env.TELEGRAM_CHAT_ID)
   form.set('caption', caption.slice(0, 1024))
-  form.set('video', await openAsBlob(file, { type: 'video/mp4' }), 'reel.mp4')
+  form.set('video', await openAsBlob(await smallEnough(file), { type: 'video/mp4' }), 'reel.mp4')
   form.set('reply_markup', JSON.stringify({
     inline_keyboard: [[
       { text: 'Approve', callback_data: `approve:${id}` },
