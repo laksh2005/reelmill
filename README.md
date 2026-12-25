@@ -42,7 +42,7 @@ Put photos in `data/my-photos/<product id>/`, named `product`, `problem`, `in_us
 
 ## Not finished
 
-- The free Hugging Face GPU allowance is small. Presenter clips and product photos then move to Kaggle, which adds about 8 minutes of setup per batch. Product photos on Kaggle are drawn at 512x896 to fit its 16 GB GPU. Finished parts are kept, so Retry continues from there.
+- The free Hugging Face GPU allowance is small. Presenter clips then move to Kaggle, which adds about 8 minutes of setup per batch. Product photos still need Hugging Face: the 20B edit model only fits Kaggle's 16 GB GPU without its speed-up add-on, and then each photo takes about 30 minutes. Finished parts are kept, so Retry continues from there.
 - Reviews in `data/research.json` were copied by hand from Amazon.in without their page links. Shops block automated reading, so a new product's research is also added by hand: `{ "id": 1, "product": "cupboard-light", "type": "review", "link": "", "text": "" }`, at least three per product.
 - Ad results come from a file, not from a live Meta account.
 

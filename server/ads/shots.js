@@ -1,20 +1,18 @@
 import path from 'node:path'
 import { copyFile, readdir, stat } from 'node:fs/promises'
 import { handle_file } from '@gradio/client'
-import { cacheName, cached, isCached } from '../lib/cache.js'
+import { cached } from '../lib/cache.js'
 import { runSpace } from '../lib/gpu.js'
-import { runKaggle } from '../lib/kaggle.js'
 import { SHOTS } from './scripts.js'
 
 const KEEP_PRODUCT = 'Keep the product exactly the same: same shape, colour, size and details.'
 const LOOK = 'Casual vertical phone photo in an ordinary Indian home, natural light. No text, no logos.'
 
 const promptFor = (name, scene) => `${scene}. ${name === 'problem' ? 'Remove the product.' : KEEP_PRODUCT} ${LOOK}`
-const stillName = (name, photo, scene) => [`${name}-*.webp`, [photo, scene]]
 
 // Places the product from the photo into a new scene.
 function makeStill(dir, photo, name, scene) {
-  return cached(dir, ...stillName(name, photo, scene), (file) =>
+  return cached(dir, `${name}-*.webp`, [photo, scene], (file) =>
     runSpace({
       space: 'multimodalart/Qwen-Image-Edit-Fast',
       endpoint: '/infer',
@@ -22,20 +20,6 @@ function makeStill(dir, photo, name, scene) {
       file,
     }),
   )
-}
-
-// When the free Hugging Face GPU is used up, every missing photo is made in one run on a free Kaggle GPU.
-async function makeStillsOnKaggle(dir, photo, scenes) {
-  const missing = []
-  for (const [name, scene] of Object.entries(scenes)) {
-    if (!(await isCached(dir, ...stillName(name, photo, scene)))) missing.push({ name, scene })
-  }
-  if (!missing.length) return
-  const jobs = missing.map(({ name, scene }) => ({ photo: path.basename(photo), output: `${name}.png`, prompt: promptFor(name, scene) }))
-  const output = await runKaggle({ name: 'shots', script: 'server/gpu/shots.py', files: [photo], jobs })
-  for (const { name, scene } of missing) {
-    await copyFile(path.join(output, `${name}.png`), path.join(dir, cacheName(...stillName(name, photo, scene))))
-  }
 }
 
 function animate(dir, still, scene) {
@@ -74,16 +58,9 @@ export async function makeShots({ dir, photo, own, scenes }) {
   const shots = await copyOwnPhotos(dir, own)
   shots.product ??= await cached(dir, `product-*${path.extname(photo)}`, [photo], (file) => copyFile(photo, file))
   const productPhoto = path.join(dir, shots.product)
-  const wanted = Object.fromEntries(Object.entries(scenes).filter(([name]) => !shots[name]))
-  for (const [name, scene] of Object.entries(wanted)) {
-    let still
-    try {
-      still = await makeStill(dir, productPhoto, name, scene)
-    } catch (error) {
-      console.error('Making the photos on Kaggle instead:', error.message)
-      await makeStillsOnKaggle(dir, productPhoto, wanted)
-      still = await makeStill(dir, productPhoto, name, scene)
-    }
+  for (const [name, scene] of Object.entries(scenes)) {
+    if (shots[name]) continue
+    const still = await makeStill(dir, productPhoto, name, scene)
     shots[name] = await animate(dir, still, scene).catch((error) => {
       console.error(`Using a photo for ${name}:`, error.message)
       return still
