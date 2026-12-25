@@ -54,12 +54,14 @@ export async function listen({ onApprove, onReject }) {
     if (press) {
       await call('answerCallbackQuery', { callback_query_id: press.id })
       const [action, id] = press.data.split(':')
+      console.log(`Telegram: ${action} pressed for reel ${id}`)
       if (action === 'approve') return sendMessage(await onApprove(id))
       rejecting = id
       return sendMessage('What should change? For example: "point 2 is too long" or "the clip in the hook looks odd".')
     }
     if (rejecting && message.text) {
       const id = rejecting
+      console.log(`Telegram: comment for reel ${id}: ${message.text}`)
       rejecting = null
       return sendMessage(await onReject(id, message.text))
     }
