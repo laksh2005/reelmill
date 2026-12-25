@@ -89,7 +89,8 @@ export function checkAds({ ads }, product, angleCount) {
     if (!ad.body.at(-1).screen.includes(`₹${product.price}`)) problems.push(`${name}: the last screen text must show ₹${product.price}`)
     if (ad.hooks.some((hook) => countWords([hook]) > 9)) problems.push(`${name}: a hook may have at most 9 words`)
     const words = countWords(ad.body)
-    if (words < 28 || words > 42) problems.push(`${name}: the body has ${words} words, it must have 28 to 42`)
+    if (words < 36 || words > 48) problems.push(`${name}: the body has ${words} words, it must have 36 to 48`)
+    if (ad.hooks.some((hook) => hook.shot === 'product')) problems.push(`${name}: a hook must open on the problem or the result, not the product`)
   }
   if (problems.length) throw new Error(problems.join('. '))
 }
@@ -107,8 +108,8 @@ ${angles.map(({ problem, angle }, index) => `${index + 1}. ${problem} -> ${angle
 
 Each ad has two different hooks that can both lead into the same body.
 - hook: at most 9 spoken words. The problem or the result is visible straight away.
-Shots: every part uses one of problem, in_use, result or product (a plain photo of it). Give the two hooks of an ad different shots.
-- body: three shots, 28 to 42 spoken words in total. First the in_use shot, then the one benefit, then the price ₹${product.price}, cash on delivery and "Order now".
+Shots: every part uses one of problem, in_use, result or product (a plain photo of it). Give the two hooks of an ad different shots, never the product shot.
+- body: three shots, 36 to 48 spoken words in total. First the in_use shot, then the one benefit, then the price ₹${product.price}, cash on delivery and "Order now".
 One message only: one problem, one benefit, one offer, one call to action.
 It must make sense with the sound off, so the screen text carries the message.
 Say only what the true facts support. No battery life, size, strength or material claims. No reviews, ratings, discounts or urgency.

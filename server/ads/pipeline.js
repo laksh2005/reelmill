@@ -26,7 +26,7 @@ async function syncAds() {
   const products = await readProducts()
   await writeTab('Products', products.map((product) => ({ ...product, facts: product.facts.join('; ') })))
   await writeTab('Ads', sets.flatMap((set) => set.ads))
-  await writeTab('Quality Checks', sets.flatMap((set) => set.ads.flatMap((ad) => ad.checks.map((check) => ({ ad: ad.name, ...check })))))
+  await writeTab('Quality Checks', sets.flatMap((set) => set.ads.concat(set.rejected ?? []).flatMap((ad) => ad.checks.map((check) => ({ ad: ad.name, ...check })))))
 }
 
 const trackingLink = (id, name) =>
@@ -53,7 +53,7 @@ async function make(set) {
     for (const [index, { angle, hooks, body, primary_text, headline }] of set.script.ads.entries()) {
       const bodyParts = await step('Making voices', () => prepareParts(dir, body, shots))
       for (const [hookIndex, hook] of hooks.entries()) {
-        const name = `${set.id}_a${index + 1}_h${hookIndex + 1}_v1`
+        const name = `${set.id}_a${index + 1}_h${hookIndex + 1}_v${set.version ?? 1}`
         await step(`Editing ${name}`, async () => {
           const hookParts = await prepareParts(dir, [hook], shots)
           const parts = [...hookParts, ...bodyParts]
@@ -91,6 +91,11 @@ export async function makeAds(id) {
   const existing = await readFile(path.join(folder(id), 'ads.json'), 'utf8').then(JSON.parse, () => ({ id, ads: [] }))
   if (existing.status === 'making') return existing
   const set = { ...existing, status: 'making', step: 'Queued', error: null }
+  // A finished set with rejected ads is remade as the next version; the rejections stay in the log.
+  const rejected = existing.status === 'done' ? existing.ads.filter((ad) => ad.status === 'rejected') : []
+  if (rejected.length) {
+    Object.assign(set, { version: (existing.version ?? 1) + 1, rejected: [...(existing.rejected ?? []), ...rejected], script: undefined })
+  }
   await save(set)
   enqueue(() => make(set))
   return set
