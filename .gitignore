@@ -4,3 +4,5 @@ runs/
 .env
 .venv/
 data/my-photos/
+.vscode/
+__pycache__/
