@@ -27,8 +27,8 @@ Everything runs on free tiers. Total spent so far: ₹0.
 | Job | Tool |
 |---|---|
 | Writing, fact checks and visual checks | Gemini Flash models |
-| Voice | Gemini TTS, with word timings from faster-whisper on this computer |
-| Presenter lip sync | MoDA on Hugging Face, with LeapTalk as backup |
+| Voice | Kokoro, on this computer, with word timings from faster-whisper |
+| Presenter lip sync | MoDA on Hugging Face, with LeapTalk as backup. When the free Hugging Face GPU runs out, LeapTalk runs on a free Kaggle GPU |
 | Reel clips | LTX Video on Hugging Face |
 | Product scenes and clips | Qwen Image Edit and Wan 2.2 on Hugging Face |
 | Editing | Remotion and ffmpeg |
@@ -42,7 +42,7 @@ Put photos in `data/my-photos/<product id>/`, named `product`, `problem`, `in_us
 
 ## Not finished
 
-- The free Hugging Face GPU allowance is small and can run out in the middle of a video. Finished parts are kept, so Retry continues from there.
+- The free Hugging Face GPU allowance is small. Presenter clips then move to Kaggle, but product photos for ads still need Hugging Face: the edit model does not fit Kaggle's free T4 GPU. Finished parts are kept, so Retry continues from there.
 - Google delivery has not been tested with a real account yet.
 - The pet hair roller still needs a photo in `data/photos/`.
 - `data/research.json` is empty. Each product needs at least three entries: `{ "id": 1, "product": "cupboard-light", "type": "review", "link": "", "text": "" }`.
@@ -62,7 +62,7 @@ Put photos in `data/my-photos/<product id>/`, named `product`, `problem`, `in_us
 Requires Node 22, Python 3.10 and ffmpeg.
 
 1. Run `npm install`, then `npx playwright install --only-shell chromium`.
-2. Create the voice environment: `python -m venv .venv`, then `.venv/Scripts/pip install -r requirements.txt` (`.venv/bin/pip` on macOS and Linux).
+2. Create the voice environment: `python -m venv .venv`, then `.venv/Scripts/pip install -r requirements.txt` (`.venv/bin/pip` on macOS and Linux). Then run `.venv/Scripts/pip uninstall -y spacy-curated-transformers curated-transformers`: Kokoro does not need them, and they break on new PyTorch versions.
 3. Copy `.env.example` to `.env` and fill in the keys. Git ignores `.env`.
 4. Run `npm run login` to connect Google. It creates the sheet and Drive folder, and only has access to files it creates.
 5. Run `npm run build`, then `npm start`, and open http://localhost:4000.
