@@ -42,10 +42,8 @@ Put photos in `data/my-photos/<product id>/`, named `product`, `problem`, `in_us
 
 ## Not finished
 
-- The free Hugging Face GPU allowance is small. Presenter clips then move to Kaggle, but product photos for ads still need Hugging Face: the edit model does not fit Kaggle's free T4 GPU. Finished parts are kept, so Retry continues from there.
-- Google delivery has not been tested with a real account yet.
-- The pet hair roller still needs a photo in `data/photos/`.
-- `data/research.json` is empty. Each product needs at least three entries: `{ "id": 1, "product": "cupboard-light", "type": "review", "link": "", "text": "" }`.
+- The free Hugging Face GPU allowance is small. Presenter clips and product photos then move to Kaggle, which adds about 8 minutes of setup per batch. Product photos on Kaggle are drawn at 512x896 to fit its 16 GB GPU. Finished parts are kept, so Retry continues from there.
+- Reviews in `data/research.json` were copied by hand from Amazon.in without their page links. Shops block automated reading, so a new product's research is also added by hand: `{ "id": 1, "product": "cupboard-light", "type": "review", "link": "", "text": "" }`, at least three per product.
 - Ad results come from a file, not from a live Meta account.
 
 ## Structure
@@ -59,7 +57,7 @@ Put photos in `data/my-photos/<product id>/`, named `product`, `problem`, `in_us
 
 ## Setup
 
-Requires Node 22, Python 3.10 and ffmpeg.
+Requires Node 22, Python 3.12 and ffmpeg. GPU work runs on free Hugging Face Spaces and, when their quota runs out, on Kaggle (add `KAGGLE_USERNAME` and `KAGGLE_KEY` to `.env`, the Kaggle tool comes with `requirements.txt`).
 
 1. Run `npm install`, then `npx playwright install --only-shell chromium`.
 2. Create the voice environment: `python -m venv .venv`, then `.venv/Scripts/pip install -r requirements.txt` (`.venv/bin/pip` on macOS and Linux). Then run `.venv/Scripts/pip uninstall -y spacy-curated-transformers curated-transformers`: Kokoro does not need them, and they break on new PyTorch versions.
